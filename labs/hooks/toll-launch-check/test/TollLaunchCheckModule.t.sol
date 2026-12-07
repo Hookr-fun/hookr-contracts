@@ -255,6 +255,15 @@ contract TollLaunchCheckModuleTest is Test {
         module.validateConfig(abi.encode(c));
     }
 
+    function test_validateConfigCapsTheWindow() public {
+        TollLaunchCheckModule.Config memory c = _cfg(2500, 2000, false);
+        c.activeForBlocks = module.MAX_ACTIVE_FOR_BLOCKS() + 1;
+        vm.expectRevert(TollLaunchCheckModule.InvalidConfig.selector);
+        module.validateConfig(abi.encode(c));
+        c.activeForBlocks = module.MAX_ACTIVE_FOR_BLOCKS();
+        module.validateConfig(abi.encode(c));
+    }
+
     /// @dev At stack creation the window may not start in a later block and must still be open, so
     ///      the check ends at most `activeForBlocks` blocks after the stack is created.
     function test_validateStackRejectsAWindowThatStartsLaterOrIsOver() public {
@@ -400,7 +409,7 @@ contract TollLaunchCheckModuleTest is Test {
 
     /// @dev Over any block: before the window's end the limits decide, from it on every buy passes.
     function testFuzz_theWindowDecides(uint256 blockNumber, uint32 active) public {
-        active = uint32(bound(active, 1, type(uint32).max));
+        active = uint32(bound(active, 1, module.MAX_ACTIVE_FOR_BLOCKS()));
         blockNumber = bound(blockNumber, START, uint256(START) + active + 1_000);
         _observe(3356, 0);
         TollLaunchCheckModule.Config memory c = _cfg(2500, 0, false);

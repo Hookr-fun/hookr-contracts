@@ -72,6 +72,9 @@ contract TollLaunchCheckModule is IHookrModuleV1 {
 
     uint256 public constant NOT_READ = type(uint256).max;
     uint16 public constant MAX_BPS = 10_000;
+    /// @notice The longest window a pool may set: 100,000 blocks, about 14 days at Robinhood Chain's ~12 s parent-chain
+    ///         blocks, the same as the longest liquidity lock HookrRoot lets a Rules contract set.
+    uint32 public constant MAX_ACTIVE_FOR_BLOCKS = 100_000;
 
     /// @dev Reasons carried by `LaunchCheckRefused`.
     bytes32 public constant NOT_OBSERVED = "not-observed";
@@ -201,7 +204,8 @@ contract TollLaunchCheckModule is IHookrModuleV1 {
     /// @dev Canonical decoding: the bytes must re-encode to themselves, and every bound that does not
     ///      depend on the block is checked here. A share is at most 10,000 bps, so a limit of 10,000
     ///      or more could never trip and is rejected, as is a config that can never refuse anything
-    ///      and a window of 0 blocks or one that starts at block 0.
+    ///      a window of 0 blocks or over
+    ///      `MAX_ACTIVE_FOR_BLOCKS`, and one that starts at block 0.
     function _decode(bytes calldata config) internal pure returns (Config memory c) {
         c = abi.decode(config, (Config));
         if (
@@ -209,7 +213,7 @@ contract TollLaunchCheckModule is IHookrModuleV1 {
                 || c.subject == address(0) || c.subject == c.quote || c.maxFirstBlockBps >= MAX_BPS
                 || c.maxFundingLinkedBps >= MAX_BPS
                 || (c.maxFirstBlockBps == 0 && c.maxFundingLinkedBps == 0 && !c.blockUnread) || c.startBlock == 0
-                || c.activeForBlocks == 0
+                || c.activeForBlocks == 0 || c.activeForBlocks > MAX_ACTIVE_FOR_BLOCKS
         ) revert InvalidConfig();
     }
 }
