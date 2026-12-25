@@ -10,6 +10,18 @@ This repository publishes verified sources, addresses and deployment records of 
 - **A Hook Block in the core.** A change to what `HookrRules` does arrives with a new core. Propose it with the [hook idea](https://github.com/Hookr-fun/hookr-contracts/issues/new?template=hook-idea.yml) template.
 - **A hook of your own.** A standalone Uniswap v4 hook at its own address is reviewed for listing on hookr.fun, not admitted to the registry. Start from [`labs/templates/full-hook`](./labs/templates/full-hook) and use the [external hook](https://github.com/Hookr-fun/hookr-contracts/issues/new?template=external-hook.yml) template when it is ready for review. `HookrOwnedRootFactoryV2` deploys a hook of your own with the Hook Blocks built in, in one transaction.
 
+### An advisory that takes a fee
+
+A pool's Rules credit an advisory's whole quote take to the recipient its advice names, so an advisory that takes quote pays Hookr from its own code.
+
+- **The share.** The pool's own `protocolShareBps` of every take, read from its Rules in `bind` and frozen for that pool.
+- **Where it goes.** To the account those Rules name as `protocolRecipient()`, in the currency taken, not as a PoolManager claim. Nobody, the author included, can lower the share, change that account or withdraw in a way that leaves the share unpaid.
+- **The payment test.** Hookr runs it on the exact code before the registry admits an advisory with a `maxQuoteTakePips` above 0. Run it first and send the result, with the copy of your advisory that keeps its whole take and fails the test. Hookr also reads the verified source for any path that changes the share or the account.
+
+[Blocks that take a fee](https://hookr.fun/docs/integrations/build-a-hook-block#blocks-that-take-a-fee) has the full rule and the test's steps, and Directional Tax is a working example: [`HookrDirectionalTax.sol`](./hookr-1/hook-blocks/directional-tax/src/HookrDirectionalTax.sol) reads the share in `bind`, and [`HookrTaxQueue.sol`](./hookr-1/hook-blocks/directional-tax/src/HookrTaxQueue.sol) pays it. An LP fee surcharge goes to the pool's LPs and owes nothing.
+
+The conformance suite passes only an advisory that takes no quote and refuses no swap. If yours does either, cover the suite's other checks in tests of your own.
+
 ## What lands here through a pull request
 
 - Prototypes and templates under [`labs/`](./labs/README.md). CI builds and tests `labs/` as its own Foundry project. A merged pull request there means the code was reviewed and is worth reading; it deploys nothing, lists nothing and admits nothing.

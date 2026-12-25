@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For an advisory that compiles and has tests, in a public repository at a pinned commit. Start from `hookr-1/test/kit/TemplateAdvisory.sol` and inherit `hookr-1/test/kit/AdvisoryConformance.sol` in its test. A review here says whether the advisory fits what the registry admits on HookrRoot; it admits nothing. The registry admits an advisory at its exact code hash, behind a timelock, and pools bind it at launch. This issue is public: no contact details, no keys, no unpublished addresses.
+        For an advisory that compiles and has tests, in a public repository at a pinned commit. Start from `hookr-1/test/kit/TemplateAdvisory.sol` and inherit `hookr-1/test/kit/AdvisoryConformance.sol` in its test. The suite passes only an advisory that takes no quote and refuses no swap; one that does either brings tests of its own. An advisory that takes quote pays Hookr the pool's protocol share from its own code: see [An advisory that takes a fee](https://github.com/Hookr-fun/hookr-contracts/blob/main/CONTRIBUTING.md#an-advisory-that-takes-a-fee). A review here says whether the advisory fits what the registry admits on HookrRoot; it admits nothing. The registry admits an advisory at its exact code hash, behind a timelock, and pools bind it at launch. This issue is public: no contact details, no keys, no unpublished addresses.
   - type: input
     id: source
     attributes:
@@ -60,6 +60,16 @@ body:
         - Not sure
     validations:
       required: true
+  - type: textarea
+    id: hookr-share
+    attributes:
+      label: If it takes quote, how it pays Hookr
+      description: The contract that receives the take and pays Hookr's share of it, and the payment test's command and summary line, on your advisory and on the copy that keeps its whole take. Leave blank if it takes no quote.
+      placeholder: |
+        Recipient of the take, and the function that pays Hookr:
+        Payment test on the advisory: ... passed
+        Path of the copy that keeps its whole take, in the same repository:
+        Same test on that copy: ... failed
   - type: checkboxes
     id: public
     attributes:
